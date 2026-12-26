@@ -1,45 +1,38 @@
 <template>
-  <div class="role-card" :class="{ activeCard: roleInfo.act == prCurrent }">
+  <div class="role-card" :class="{ activeCard: roleInfo.act === prCurrent }">
     <div class="info">
       <div class="info-detail">
-        <div class="name">{{ roleInfo.act  }}</div>
-        <div class="detail">{{ roleInfo.prompt.slice(0, 50) }}</div>
+        <div class="name" :title="roleInfo.act">{{ roleInfo.act || '' }}</div>
+        <div class="detail" :title="roleInfo.prompt">{{ promptPreview }}</div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import HeadPortrait from "./HeadPortrait.vue";
-
 export default {
+  name: 'RoleCard',
   props: {
     roleInfo: {
-      default: {},
+      type: Object,
+      default: () => ({}),
     },
     prCurrent: {
+      type: String,
       default: '',
     },
   },
-  components: {
-    HeadPortrait,
-  },
-  data() {
-    return {
-      current: '',
-    };
-  },
-  watch: {
-    pcCurrent() {
-      this.isActive();
+  computed: {
+    /**
+     * 安全截取角色提示词预览文本
+     * @returns {string}
+     */
+    promptPreview() {
+      const prompt = (this.roleInfo && this.roleInfo.prompt) || ''
+      return prompt.slice(0, 50)
     },
   },
-  methods: {
-    isActive() {
-      this.current = this.prCurrent;
-    }
-  },
-};
+}
 </script>
 
 <style lang="scss" scoped>
@@ -49,8 +42,9 @@ export default {
   border-radius: 10px;
   background-color: rgb(50, 54, 68);
   position: relative;
-  margin: 25px 0;
+  margin: 16px 0;
   cursor: pointer;
+
   .info {
     position: absolute;
     left: 50%;
@@ -59,13 +53,15 @@ export default {
     transform: translate(-50%, -50%);
     overflow: hidden;
     display: flex;
+
     .info-detail {
       margin-top: 5px;
-      margin-left: 20px;
+      margin-left: 12px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       text-overflow: ellipsis;
+
       .name {
         color: #fff;
         overflow: hidden;
@@ -73,8 +69,9 @@ export default {
         text-overflow: ellipsis;
         margin-bottom: 5px;
       }
+
       .detail {
-        color: #5c6675;
+        color: #9aa3b2;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -82,28 +79,15 @@ export default {
       }
     }
   }
-  &:hover {
+
+  &:hover,
+  &.activeCard {
     background-color: #1d90f5;
     transition: 0.3s;
-    box-shadow: 0px 0px 10px 0px rgba(0, 136, 255);
-    .info {
-      .info-detail {
-        .detail {
-          color: #fff;
-        }
-      }
-    }
-  }
-}
-.activeCard {
-  background-color: #1d90f5;
-  transition: 0.3s;
-  box-shadow: 3px 2px 10px 0px rgba(0, 136, 255);
-  .info {
-    .info-detail {
-      .detail {
-        color: #fff;
-      }
+    box-shadow: 0 0 10px 0 rgba(0, 136, 255, 0.8);
+
+    .info .info-detail .detail {
+      color: #fff;
     }
   }
 }

@@ -4,69 +4,54 @@
       <ul class="menu-list">
         <li
           v-for="(item, index) in menuList"
-          :key="index"
-          :class="{ activeNav: index == current }"
+          :key="item.routeName"
+          :class="{ activeNav: index === current }"
           @click="changeMenu(index)"
         >
           <div class="block"></div>
-          <span class="iconfont" :class="item"></span>
+          <span class="iconfont" :class="item.icon"></span>
         </li>
       </ul>
     </div>
-    <!-- <div class="own-pic" @click="userInfoShow">
-        <HeadImg ></HeadImg>
-    </div> -->
   </div>
 </template>
 
 <script>
-import {USER_HEAD_IMG_URL} from '@/store/mutation-types'
-import HeadPortrait from "./HeadPortrait.vue";
-import HeadImg from "./HeadImg.vue";
 export default {
-  components: {
-    HeadPortrait,
-    HeadImg
-  },
+  name: 'SideNav',
   data() {
     return {
       menuList: [
-        "icon-xinxi",
-        "icon-shezhi"
+        { icon: 'icon-xinxi', routeName: 'ChatHome' },
+        { icon: 'icon-shezhi', routeName: 'Setting' },
       ],
-      current: 0,
-      imgUrl: USER_HEAD_IMG_URL
-    };
+    }
+  },
+  computed: {
+    /**
+     * 根据当前路由名自动计算激活菜单索引，保证页面刷新与后退时高亮一致
+     * @returns {number}
+     */
+    current() {
+      const routeName = this.$route && this.$route.name
+      const idx = this.menuList.findIndex(item => item.routeName === routeName)
+      return idx === -1 ? 0 : idx
+    },
   },
   methods: {
+    /**
+     * 切换导航菜单对应的页面路由
+     * @param {number} index 目标菜单索引
+     */
     changeMenu(index) {
-      switch (index) {
-        case 0:
-          this.$router.push({
-            name: "ChatHome",
-          }, () => {});
-          break;
-        case 1:
-          this.$router.push({
-            name: "Setting",
-          }, () => {});
-          break;
-        default:
-          this.$router.push({
-            name: "ChatHome",
-          });
+      const target = this.menuList[index] || this.menuList[0]
+      if (this.$route && this.$route.name === target.routeName) {
+        return
       }
-
-      this.current = index;
-    }
-    // ,
-    // userInfoShow(){
-    //   this.$router.push({
-    //         name: "UserInfo",
-    //       }, () => {});
-    // }
+      this.$router.push({ name: target.routeName }).catch(() => {})
+    },
   },
-};
+}
 </script>
 
 <style lang="scss" scoped>
@@ -75,10 +60,12 @@ export default {
   height: 90vh;
   position: relative;
   border-radius: 20px 0 0 20px;
+
   .nav-menu-wrapper {
     position: absolute;
     top: 40%;
     transform: translate(0, -50%);
+
     .menu-list {
       margin-left: 10px;
 
@@ -87,6 +74,7 @@ export default {
         list-style: none;
         cursor: pointer;
         position: relative;
+
         .block {
           background-color: rgb(29, 144, 245);
           position: absolute;
@@ -98,10 +86,12 @@ export default {
           border-bottom-right-radius: 4px;
           opacity: 0;
         }
+
         &:hover {
           span {
             color: rgb(29, 144, 245);
           }
+
           .block {
             opacity: 1;
           }
@@ -109,16 +99,13 @@ export default {
       }
     }
   }
-  .own-pic {
-    position: absolute;
-    bottom: 10%;
-    margin-left: 25px;
-  }
 }
+
 .activeNav {
   span {
     color: rgb(29, 144, 245);
   }
+
   .block {
     opacity: 1 !important;
   }

@@ -1,5 +1,5 @@
 <template>
-  <div class="home" :class="{'is-pc':isPc}">
+  <div class="home" :class="{ 'is-pc': isDesktopApp }">
     <el-container height="100%">
       <el-aside width="100px" v-show="asideStatus">
         <Nav></Nav>
@@ -12,55 +12,63 @@
 </template>
 
 <script>
-import Nav from "../components/Nav.vue";
-import { isPc } from '@/util/util.js'
+import Nav from '../components/Nav.vue'
+import { isPc, debounce } from '@/util/util.js'
+
+/** 窄屏自动折叠侧边导航栏的像素阈值 */
+const ASIDE_BREAKPOINT = 1150
 
 export default {
-  name: "App",
+  name: 'HomeLayout',
   components: {
     Nav,
-  },
-  computed:{
-    isPc:()=>isPc()
   },
   data() {
     return {
       asideStatus: true,
-      firstSize: true,
-      width: 0
-    };
+      lastWindowWidth: 0,
+      debouncedResizeHandler: null,
+    }
+  },
+  computed: {
+    /**
+     * 当前是否运行在 Electron 桌面客户端
+     * @returns {boolean}
+     */
+    isDesktopApp() {
+      return isPc()
+    },
   },
   created() {
-    window.addEventListener('resize', this.handleResize)
-    this.handleResize()
+    this.updateAsideVisibility()
+    this.debouncedResizeHandler = debounce(this.handleResize, 120)
+    window.addEventListener('resize', this.debouncedResizeHandler)
   },
-
-  destoryed() {
-    window.removeEventListener('resize', this.handleResize)
+  destroyed() {
+    // 正确卸载全局 resize 监听，避免组件销毁后内存泄漏
+    if (this.debouncedResizeHandler) {
+      window.removeEventListener('resize', this.debouncedResizeHandler)
+    }
   },
   methods: {
-    resize(){
-      if (window.innerWidth <= 1150) {
-        this.asideStatus=false
-      } else {
-        this.asideStatus=true
+    /**
+     * 根据当前窗口宽度切换左侧导航栏显隐状态
+     */
+    updateAsideVisibility() {
+      this.lastWindowWidth = window.innerWidth
+      this.asideStatus = window.innerWidth > ASIDE_BREAKPOINT
+    },
+
+    /**
+     * 响应窗口尺寸变化（仅宽度真正改变时更新布局）
+     */
+    handleResize() {
+      if (this.lastWindowWidth !== window.innerWidth) {
+        this.updateAsideVisibility()
       }
     },
-   //监听窗口尺寸的变化
-    handleResize() {
-      if (this.firstSize){
-        this.resize();
-        this.firstSize = false;
-        this.width = window.innerWidth;
-      }
-      if ( this.width != window.innerWidth ){
-        this.resize();
-        this.width = window.innerWidth;
-      }
-
-    }
-  }
-};
+  },
+}
 </script>
 
 <style lang="scss" scoped>
@@ -74,7 +82,8 @@ export default {
   top: 50%;
   transform: translate(-50%, -50%);
 }
-.is-pc{
+
+.is-pc {
   width: 100vw;
   border-radius: unset;
 }

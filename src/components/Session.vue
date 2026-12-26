@@ -1,95 +1,98 @@
 <template>
-  <div class="person-card" :class="{ activeCard: sessionInfo.id == current }">
+  <div class="person-card" :class="{ activeCard: sessionInfo.id === pcCurrent }">
     <div class="info">
-        <div class="info-detail">
-          <div class="detail">
-            <div style="padding: 10px;">{{ sessionInfo.title }}</div>
-          </div>
-        </div>
+      <div class="info-detail">
+        <div class="detail" :title="sessionInfo.title">{{ displayTitle }}</div>
+      </div>
+      <span
+        class="delete-btn el-icon-delete"
+        :title="$t('session.delete_item')"
+        @click.stop="handleDelete"
+      ></span>
     </div>
   </div>
 </template>
 
 <script>
-
 export default {
+  name: 'SessionCard',
   props: {
     sessionInfo: {
-      default: {
-      },
+      type: Object,
+      default: () => ({}),
     },
     pcCurrent: {
-      default: ''
-    }
+      type: [String, Number],
+      default: '',
+    },
   },
-  data() {
-    return {
-      current: '',
-    }
-  },
-  watch: {
-    pcCurrent: function() {
-      this.isActive()
-    }
+  computed: {
+    /**
+     * 安全截取过长的会话标题，避免撑破侧边栏卡片
+     * @returns {string}
+     */
+    displayTitle() {
+      const title = (this.sessionInfo && this.sessionInfo.title) || ''
+      return title.length > 36 ? `${title.slice(0, 36)}...` : title
+    },
   },
   methods: {
-    isActive() {
-      this.current = this.pcCurrent
+    /**
+     * 向父组件派发删除当前历史会话的事件
+     */
+    handleDelete() {
+      this.$emit('delete', this.sessionInfo.id)
     },
-    truncateString(str, num) {
-      if (str.length <= num) {
-        return str;
-      }
-      return str.slice(0, num) + "...";
-    },
-  }
-};
+  },
+}
 </script>
 
 <style lang="scss" scoped>
 .person-card {
   width: 100%;
-  height: auto;
+  min-height: 54px;
   border-radius: 10px;
   background-color: rgb(50, 54, 68);
   position: relative;
-  margin: 25px 0;
+  margin: 14px 0;
   cursor: pointer;
+
   .info {
-    width: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    box-sizing: border-box;
+
     .info-detail {
-      margin-top: 5px;
-      margin-left: 20px;
+      flex: 1;
+      overflow: hidden;
+
       .detail {
         color: #fff;
-        font-size: 15px;
+        font-size: 14px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+    }
+
+    .delete-btn {
+      margin-left: 8px;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 15px;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #ff6b6b;
       }
     }
   }
-  &:hover {
+
+  &:hover,
+  &.activeCard {
     background-color: #1d90f5;
     transition: 0.3s;
-    box-shadow: 0px 0px 10px 0px rgba(0, 136, 255);
-    // box-shadow:  0 5px 20px rgba(251, 152, 11, .5);
-    .info {
-      .info-detail {
-        .detail {
-          color: #fff;
-        }
-      }
-    }
+    box-shadow: 0 0 10px 0 rgba(0, 136, 255, 0.8);
   }
-}
-.activeCard {
-    background-color: #1d90f5;
-    transition: 0.3s;
-    box-shadow: 3px 2px 10px 0px rgba(0, 136, 255);
-    .info {
-      .info-detail {
-        .detail {
-          color: #fff;
-        }
-      }
-    }
 }
 </style>

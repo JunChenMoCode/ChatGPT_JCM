@@ -2,6 +2,8 @@ export default {
     placeholder: {
         question: "Enter your question here~",
         openai_key: "Please enter OpenAI KEY",
+        openai_url: "Custom API URL (with or without /v1)",
+        system_prompt: "Optional: define the AI system role or behavior",
         role_name: "role name",
         session_name: "session name",
         model_name: "model name",
@@ -23,7 +25,8 @@ export default {
         create: "create session",
         export: "Export the session list",
         import: "Import the session list",
-        clear: "Clear the session list"
+        clear: "Clear the session list",
+        delete_item: "Delete this session"
     },
     model: {
         title: "model",
@@ -51,7 +54,11 @@ export default {
         presence_penalty_title: "Topic repetition（0-1）",
         presence_penalty: "Specify the degree to reduce the occurrence probability of repeated topics, ranging from 0 to 1, the higher means avoiding repetition.",
         max_results_title: "Specify the amount of online query data, it is not recommended to be too large.",
-        max_results: "max_results"
+        max_results: "max_results",
+        system_prompt_title: "System Prompt",
+        system_prompt: "Sent as a leading system message to guide model behavior",
+        context_limit_title: "Context Messages",
+        context_limit: "Maximum number of history messages sent per request (0 = unlimited)"
     },
     slightly: {
         title: {
@@ -83,6 +90,8 @@ export default {
     },
     image: {
         title: "image",
+        model: "Image Model",
+        model_title: "Model for image generation (dall-e-3 only supports n=1 and 1024/1792 sizes)",
         production: "Production picture",
         production_title: "After opening, the content sent by the chat is information describing the picture",
         change: "Change picture",
@@ -94,19 +103,26 @@ export default {
     },
     audio: {
         title: "audio",
-        to_text_title: "Speech to Text",
-        to_text: "Speech to Text",
-        language_title: "Translate speech or audio files from one or more source languages to a target language",
+        to_text_title: "When enabled, translates speech directly into English; otherwise transcribes in source language",
+        to_text: "Translate to English",
+        language_title: "Specify source language for audio transcription",
         language: "Language",
         temperature_title: "Specify the randomness of speech recognition, ranging from 0 to 1. Higher values indicate more diversity and creativity, while lower values indicate more conservatism and certainty.",
         temperature: "Randomness（0-1）",
     },
     role: {
-        title: "role"
+        title: "role",
+        set_system: "Set as System Prompt",
+        fill_input: "Fill Input"
     },
     setting: {
         title: "set",
-        Language: "Chinese Language"
+        Language: "Chinese Language",
+        api_url_title: "API Base URL",
+        api_url_tip: "Official OpenAI URL or compatible proxy URL (trailing /v1 is handled automatically)",
+        remember_key: "Remember Key Locally",
+        clear_key: "Clear Key",
+        test_connection: "Test Connection / Refresh Models"
     },
     file_card: {
         unknown: "unknown"
@@ -150,7 +166,27 @@ export default {
         only_model: "Can only search for fine-tuned models~",
         verify_model_fail: "Failed to search for fine-tuned models~",
         get_files_fail:"Failed to get file list~",
-        get_roles_fail:"Failed to get role list~"
+        get_roles_fail:"Failed to get role list~",
+        copy_succ: "Copied",
+        copy_fail: "Copy failed, please copy manually",
+        stop_generate: "Generation stopped",
+        invalid_json_file: "Invalid JSON file format, please check and try again",
+        import_succ: "Import succeeded",
+        need_api_key: "Please enter a valid OpenAI API Key first",
+        request_fail: "Request failed, please check network, API URL, or API Key balance",
+        image_fail: "Image request failed, please check parameters and API Key",
+        audio_fail: "Audio transcription failed, please check API Key or try again",
+        confirm_clear_all: "Clear all saved sessions?",
+        confirm_title: "Confirm",
+        confirm_ok: "Confirm",
+        confirm_cancel: "Cancel",
+        session_deleted: "Session deleted",
+        invalid_api_url: "Invalid API URL. Please start with http:// or https://",
+        connection_succ: "Connected successfully. Models loaded: ",
+        training_file_required: "Please enter the training data file ID (trainingFile) first",
+        non_chat_model_fallback: "Selected item does not support text chat, switched to default chat model: ",
+        system_prompt_applied: "Role prompt applied as system prompt",
+        key_cleared: "API Key cleared"
     },
     index: {
         detail: "The model behind ChatGPT v3.5",

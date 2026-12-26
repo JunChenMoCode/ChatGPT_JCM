@@ -1,6 +1,8 @@
 @font-face {
-    font-family: 'SSFY';
-    src: url('阿里妈妈东方大楷_Regular.ttf');
-    font-weight: normal;
-    font-style: normal;
-} 
+  font-family: 'SSFY';
+  src: url('阿里妈妈东方大楷_Regular.ttf');
+  font-weight: normal;
+  font-style: normal;
+  /* 使用 swap 策略防止大体积字体加载期间出现文字空白闪烁 */
+  font-display: swap;
+}

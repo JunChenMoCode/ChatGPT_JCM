@@ -2,6 +2,8 @@ export default {
     placeholder: {
         question: "在此输入您的问题~",
         openai_key: "请输入OpenAI KEY",
+        openai_url: "自定义 API 地址（支持填至域名或 /v1）",
+        system_prompt: "可选：设定 AI 的系统角色或回复规范",
         role_name: "角色名称",
         session_name: "会话名称",
         model_name: "模型名称",
@@ -23,7 +25,8 @@ export default {
         create: "创建会话",
         export: "导出会话列表",
         import: "导入会话列表",
-        clear: "清除会话列表"
+        clear: "清除会话列表",
+        delete_item: "删除此会话"
     },
     model: {
         title: "模型",
@@ -51,7 +54,11 @@ export default {
         presence_penalty_title: "话题重复度（0-1）",
         presence_penalty: "指定降低重复话题出现概率的程度，范围是0到1，越高表示越避免重复。",
         max_results_title: "指定联网查询数据的数量，不建议太大。",
-        max_results: "查询规模"
+        max_results: "查询规模",
+        system_prompt_title: "系统提示词",
+        system_prompt: "作为 system 消息置顶发送给模型，用于稳定约束角色与风格",
+        context_limit_title: "携带上下文条数",
+        context_limit: "单次请求附带的历史消息上限（0 表示携带全部历史）"
     },
     slightly: {
         title: {
@@ -83,6 +90,8 @@ export default {
     },
     image: {
         title: "图片",
+        model: "图像模型",
+        model_title: "选择生图使用的模型（dall-e-3 仅支持单张与 1024/1792 尺寸）",
         production: "产图模式",
         production_title: "打开之后聊天发送的内容为描述图片的信息",
         change: "改图模式",
@@ -94,19 +103,26 @@ export default {
     },
     audio: {
         title: "音频",
-        to_text_title: "语音转文字",
-        to_text: "语音转文字",
-        language_title: "将一个或多个来源语言的语音或音频文件翻译成目标语言",
+        to_text_title: "开启后调用翻译接口将语音直接翻译为英文；关闭则按所选语言原样转写",
+        to_text: "翻译为英文",
+        language_title: "指定语音转写所使用的源语言",
         language: "语言",
         temperature_title: "指定语音识别的随机性，范围是0到1，越高表示越多样化和创造性，越低表示越保守和确定性。",
         temperature: "随机度（0-1）",
     },
     role: {
-        title: "角色"
+        title: "角色",
+        set_system: "设为系统提示词",
+        fill_input: "填入输入框"
     },
     setting: {
         title: "设置",
-        Language: "英文语言"
+        Language: "英文语言",
+        api_url_title: "API 地址",
+        api_url_tip: "可配置 OpenAI 官方地址或兼容中转地址（末尾带不带 /v1 均可自动识别）",
+        remember_key: "本地记住 Key",
+        clear_key: "清空 Key",
+        test_connection: "测试连接 / 刷新模型"
     },
     file_card: {
         unknown: "未知"
@@ -151,6 +167,26 @@ export default {
         verify_model_fail: "检索微调模型失败~",
         get_files_fail:"获取文件列表失败哦~",
         get_roles_fail:"获取角色列表失败哦~",
+        copy_succ: "已复制",
+        copy_fail: "复制失败，请手动复制",
+        stop_generate: "已停止生成",
+        invalid_json_file: "JSON 文件格式不正确，请检查后重试",
+        import_succ: "导入成功",
+        need_api_key: "请先在右侧输入有效的 OpenAI API Key",
+        request_fail: "请求失败，请检查网络、API 地址或 Key 余额",
+        image_fail: "图片生成/处理失败，请检查参数与 API Key",
+        audio_fail: "语音识别失败，请检查 API Key 或重试",
+        confirm_clear_all: "确认清空所有历史会话吗？",
+        confirm_title: "提示",
+        confirm_ok: "确定",
+        confirm_cancel: "取消",
+        session_deleted: "会话已删除",
+        invalid_api_url: "API 地址格式不正确，请以 http:// 或 https:// 开头",
+        connection_succ: "连接成功，已加载模型数：",
+        training_file_required: "请先填写训练数据文件 ID（trainingFile）",
+        non_chat_model_fallback: "当前选中对象不支持文字对话，已自动切换为默认对话模型：",
+        system_prompt_applied: "已将该角色设为当前系统提示词",
+        key_cleared: "已清空 API Key"
     },
     index: {
         detail: "chatgpt v3.5 所基于的模型",

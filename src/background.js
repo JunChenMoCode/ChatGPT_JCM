@@ -1,95 +1,127 @@
-const { app, BrowserWindow,globalShortcut,ipcMain,screen,protocol  } = require('electron')
-import path from "path";
+const { app, BrowserWindow, globalShortcut, ipcMain, screen } = require('electron')
+const path = require('path')
 
-let mainWindow
-function createWindow() {
-    mainWindow = new BrowserWindow({
-        width: 1000,
-        height: 800,
-        frame: false,
-        webPreferences: {
-          nodeIntegration: true,
-          enableRemoteModule: true,
-          contextIsolation: false,
-          webSecurity: false,
-        },
-        menu: null
-    })
-    mainWindow.loadURL(process.env.IS_ELECTRON?'http://localhost:8080':`file://${__dirname}/index.html`)
-    mainWindow.on('closed', function() {
-        mainWindow = null
-    })
+let mainWindow = null
 
-    // 注册快捷键
-    // 打开 DevTools 工具
-    globalShortcut.register('Ctrl+Shift+Alt+I', () => {
-      mainWindow.webContents.openDevTools()
-    })
-    // 退出app
-    globalShortcut.register('esc', () => {
-        app.quit()
-    })
+/**
+ * 绑定无边框窗口的拖拽移动事件，并在窗口关闭时彻底释放定时器与监听
+ * @param {BrowserWindow} win 目标 Electron 窗口实例
+ */
+function bindWindowDrag(win) {
+  let winStartPosition = { x: 0, y: 0 }
+  let mouseStartPosition = { x: 0, y: 0 }
+  let movingInterval = null
 
-    // 打开dev工具
-    mainWindow.webContents.openDevTools()
+  /**
+   * 停止当前拖动轮询定时器
+   */
+  function stopDragging() {
+    if (movingInterval) {
+      clearInterval(movingInterval)
+      movingInterval = null
+    }
+  }
 
-    windowMove(mainWindow);
+  /**
+   * 响应渲染进程发送的窗口拖动开关信号
+   */
+  const handleWindowMove = (event, canMoving) => {
+    if (!win || win.isDestroyed()) {
+      stopDragging()
+      return
+    }
+    if (canMoving) {
+      const [winX, winY] = win.getPosition()
+      winStartPosition = { x: winX, y: winY }
+      mouseStartPosition = screen.getCursorScreenPoint()
+      stopDragging()
+      movingInterval = setInterval(() => {
+        if (!win || win.isDestroyed()) {
+          stopDragging()
+          return
+        }
+        const cursor = screen.getCursorScreenPoint()
+        const nextX = winStartPosition.x + cursor.x - mouseStartPosition.x
+        const nextY = winStartPosition.y + cursor.y - mouseStartPosition.y
+        win.setPosition(nextX, nextY, true)
+      }, 16)
+    } else {
+      stopDragging()
+    }
+  }
+
+  ipcMain.on('window-move-open', handleWindowMove)
+
+  win.on('closed', () => {
+    stopDragging()
+    ipcMain.removeListener('window-move-open', handleWindowMove)
+  })
 }
 
 /**
- * 窗口移动
- * @param win
+ * 注册桌面端调试快捷键（移除原版全局 Esc 直接退出应用的危险设定）
  */
-function windowMove(win) {
-
-  let winStartPosition = {x: 0, y: 0};
-  let mouseStartPosition = {x: 0, y: 0};
-  let movingInterval = null;
-
-  /**
-   * 窗口移动事件
-   */
-  ipcMain.on("window-move-open", (events, canMoving) => {
-    if (canMoving) {
-      // 读取原位置
-      const winPosition = win.getPosition();
-      winStartPosition = { x: winPosition[0], y: winPosition[1] };
-      mouseStartPosition = screen.getCursorScreenPoint();
-      // 清除
-      if (movingInterval) {
-        clearInterval(movingInterval);
-      }
-      // 新开
-      movingInterval = setInterval(() => {
-        // 实时更新位置
-        const cursorPosition = screen.getCursorScreenPoint();
-        const x = winStartPosition.x + cursorPosition.x - mouseStartPosition.x;
-        const y = winStartPosition.y + cursorPosition.y - mouseStartPosition.y;
-        win.setPosition(x, y, true);
-      }, 20);
-    } else {
-      clearInterval(movingInterval);
-      movingInterval = null;
+function registerShortcuts() {
+  globalShortcut.register('Ctrl+Shift+Alt+I', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.toggleDevTools()
     }
-  });
-
+  })
 }
 
-app.on('ready', ()=>{
-  createWindow();
+/**
+ * 创建主应用窗口并加载页面资源
+ */
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1180,
+    height: 820,
+    frame: false,
+    webPreferences: {
+      nodeIntegration: true,
+      enableRemoteModule: false,
+      contextIsolation: false,
+      webSecurity: true,
+    },
+  })
+
+  mainWindow.setMenu(null)
+
+  const devServerUrl = process.env.WEBPACK_DEV_SERVER_URL || 'http://localhost:8080'
+  const entryUrl = !app.isPackaged
+    ? devServerUrl
+    : `file://${path.join(__dirname, 'index.html')}`
+
+  mainWindow.loadURL(entryUrl)
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+
+  // 仅在开发调试阶段自动打开 DevTools
+  if (!app.isPackaged) {
+    mainWindow.webContents.openDevTools()
+  }
+
+  registerShortcuts()
+  bindWindowDrag(mainWindow)
+}
+
+app.on('ready', () => {
+  createWindow()
 })
 
-app.on('window-all-closed', function() {
+app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
 })
 
 app.on('will-quit', () => {
-    globalShortcut.unregisterAll()
+  globalShortcut.unregisterAll()
 })
 
-app.on('activate', function() {
+app.on('activate', () => {
   if (mainWindow === null) {
     createWindow()
   }
